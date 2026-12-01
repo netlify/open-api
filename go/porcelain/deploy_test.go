@@ -457,7 +457,7 @@ func TestUploadFiles_Cancelation(t *testing.T) {
 	for _, bundle := range files.Files {
 		d.Required = append(d.Required, bundle.Sum)
 	}
-	err = client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, false)
+	err = client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, false, false)
 	require.ErrorIs(t, err, gocontext.Canceled)
 }
 
@@ -505,7 +505,7 @@ func TestUploadFiles_CancelationWaitsForInFlightUploads(t *testing.T) {
 
 	returned := make(chan error, 1)
 	go func() {
-		returned <- client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, false)
+		returned <- client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, false, false)
 	}()
 
 	// Wait for the first upload to be in flight, then cancel the deploy. The
@@ -563,7 +563,7 @@ func TestUploadFiles_Errors(t *testing.T) {
 	for _, bundle := range files.Files {
 		d.Required = append(d.Required, bundle.Sum)
 	}
-	err = client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, false)
+	err = client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, false, false)
 	require.Equal(t, err.Error(), "[PUT /deploys/{deploy_id}/files/{path}][500] uploadDeployFile default  &{Code:0 Message:}")
 }
 
@@ -602,7 +602,7 @@ func TestUploadFiles422Error_SkipsRetry(t *testing.T) {
 		d.Required = append(d.Required, bundle.Sum)
 	}
 	// Set SkipRetry to true
-	err = client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, true)
+	err = client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, true, false)
 	require.ErrorContains(t, err, "Code:422 Message:Unprocessable Entity")
 	require.Equal(t, attempts, 1)
 }
@@ -643,7 +643,7 @@ func TestUploadFunctions422Error_SkipsRetry(t *testing.T) {
 		d.RequiredFunctions = append(d.RequiredFunctions, bundle.Sum)
 	}
 	// Set SkipRetry to true
-	err = client.uploadFiles(apiCtx, d, files, nil, functionUpload, time.Minute, true)
+	err = client.uploadFiles(apiCtx, d, files, nil, functionUpload, time.Minute, true, false)
 	require.ErrorContains(t, err, "Code:422 Message:Unprocessable Entity")
 	require.Equal(t, attempts, 1)
 }
@@ -683,7 +683,7 @@ func TestUploadFiles400Error_NoSkipRetry(t *testing.T) {
 		d.Required = append(d.Required, bundle.Sum)
 	}
 	// Set SkipRetry to false
-	err = client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, false)
+	err = client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, false, false)
 	require.ErrorContains(t, err, "Code:400 Message:Bad Request")
 	require.Greater(t, attempts, 1)
 }
@@ -740,19 +740,24 @@ func TestUploadFiles_SkipEqualFiles(t *testing.T) {
 
 	d := &models.Deploy{ID: "deploy-id"}
 	// The API returns one sum for each record that is not uploaded, so the sum
-	// that the two files share and the sum that the two bundles share occur
-	// two times.
-	d.Required = []string{files.Sums["a.html"], files.Sums["b.html"]}
+	// that the two bundles share occurs two times.
+	d.Required = []string{files.Sums["a.html"]}
 	d.RequiredFunctions = []string{functions.Sums["a"], functions.Sums["b"]}
 
-	err = client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, false)
+	err = client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, false, true)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"/api/v1/deploys/deploy-id/files/a.html"}, requestPaths)
 
-	// A function is created from the name in the upload request, so each
-	// function needs its own upload.
+	// Without UploadFunctionsByName, only the first function of each sum is
+	// uploaded, one time for each occurrence of the sum.
 	requestPaths = nil
-	err = client.uploadFiles(ctx, d, functions, nil, functionUpload, time.Minute, false)
+	err = client.uploadFiles(ctx, d, functions, nil, functionUpload, time.Minute, false, false)
+	require.NoError(t, err)
+	assert.Equal(t, []string{"/api/v1/deploys/deploy-id/functions/a", "/api/v1/deploys/deploy-id/functions/a"}, requestPaths)
+
+	// With UploadFunctionsByName, each function has its own upload.
+	requestPaths = nil
+	err = client.uploadFiles(ctx, d, functions, nil, functionUpload, time.Minute, false, true)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"/api/v1/deploys/deploy-id/functions/a", "/api/v1/deploys/deploy-id/functions/b"}, requestPaths)
 }
@@ -808,7 +813,7 @@ func TestUploadFunctions_RetryCountHeader(t *testing.T) {
 		d.RequiredFunctions = append(d.RequiredFunctions, bundle.Sum)
 	}
 
-	require.NoError(t, client.uploadFiles(apiCtx, d, files, nil, functionUpload, time.Minute, false))
+	require.NoError(t, client.uploadFiles(apiCtx, d, files, nil, functionUpload, time.Minute, false, false))
 }
 
 func TestBundleEdgeFunctions(t *testing.T) {
@@ -887,7 +892,7 @@ func TestUploadEdgeFunctions(t *testing.T) {
 	codeSha := files.Sums["tar"]
 	d := &models.Deploy{ID: "deploy-id", RequiredEdgeFunctions: []string{codeSha}}
 
-	require.NoError(t, client.uploadFiles(apiCtx, d, files, nil, edgeFunctionUpload, time.Minute, false))
+	require.NoError(t, client.uploadFiles(apiCtx, d, files, nil, edgeFunctionUpload, time.Minute, false, false))
 
 	require.Equal(t, "/api/v1/deploys/deploy-id/edge_functions/"+codeSha, gotPath)
 	require.Equal(t, bundleBody, gotBody)
