@@ -688,40 +688,55 @@ func (n *Netlify) uploadFiles(ctx context.Context, d *models.Deploy, files *depl
 		required = d.RequiredServer
 	}
 
-	count := 0
+	// The API returns one sum for each record that is not uploaded. Thus, a sum
+	// that many records share can occur more than one time in the list.
+	var uploads, skipped []*FileBundle
+	seen := make(map[string]struct{}, len(required))
 	for _, sha := range required {
-		if files, exist := files.Hashed[sha]; exist {
-			count += len(files)
+		if _, dup := seen[sha]; dup {
+			continue
 		}
+		seen[sha] = struct{}{}
+
+		files, exist := files.Hashed[sha]
+		if !exist {
+			continue
+		}
+
+		// The API stores a file by its content. Thus, one upload is sufficient
+		// for all the files with the same sum. But the API creates a function
+		// from the name in the upload request. Each function needs its own
+		// upload, or the functions that share a sum with the first one are not
+		// created.
+		if t == functionUpload {
+			uploads = append(uploads, files...)
+			continue
+		}
+
+		uploads = append(uploads, files[0])
+		skipped = append(skipped, files[1:]...)
 	}
 
 	log := context.GetLogger(ctx)
-	log.Infof("Uploading %v files", count)
+	log.Infof("Uploading %v files", len(uploads))
+
+	for _, file := range skipped {
+		log.Infof("Skipping file with content already uploaded: %s", file.Name)
+	}
 
 	var abortErr error
-	for _, sha := range required {
-		if files, exist := files.Hashed[sha]; exist {
-			file := files[0]
+	for _, file := range uploads {
+		select {
+		case sem <- 1:
+			wg.Add(1)
+			go n.uploadFile(ctx, d, file, observer, t, timeout, wg, sem, sharedErr, skipRetry)
+		case <-ctx.Done():
+			log.Info("Context terminated, aborting file upload")
+			abortErr = errors.Wrap(ctx.Err(), "aborted file upload early")
+		}
 
-			select {
-			case sem <- 1:
-				wg.Add(1)
-				go n.uploadFile(ctx, d, file, observer, t, timeout, wg, sem, sharedErr, skipRetry)
-			case <-ctx.Done():
-				log.Info("Context terminated, aborting file upload")
-				abortErr = errors.Wrap(ctx.Err(), "aborted file upload early")
-			}
-
-			if abortErr != nil {
-				break
-			}
-
-			if len(files) > 1 {
-				skippedFiles := files[1:]
-				for _, file := range skippedFiles {
-					log.Infof("Skipping file with content already uploaded: %s", file.Name)
-				}
-			}
+		if abortErr != nil {
+			break
 		}
 	}
 

@@ -691,10 +691,10 @@ func TestUploadFiles400Error_NoSkipRetry(t *testing.T) {
 func TestUploadFiles_SkipEqualFiles(t *testing.T) {
 	ctx := gocontext.Background()
 
-	serverRequests := 0
+	var requestPaths []string
 
 	server := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
-		serverRequests++
+		requestPaths = append(requestPaths, req.URL.Path)
 
 		rw.Header().Set("Content-Type", "application/json; charset=utf-8")
 		rw.Write([]byte(`{}`))
@@ -738,19 +738,23 @@ func TestUploadFiles_SkipEqualFiles(t *testing.T) {
 	functions, _, _, err := bundle(ctx, testDir(t, functionsDir), newTestTempDir(t), mockObserver{})
 	require.NoError(t, err)
 
-	d := &models.Deploy{}
-	// uploadFiles relies on the fact that the list of sums is an array of unique values, as both
-	// the files and bundles have the same SHA we only need one of them for the Required array
-	d.Required = []string{files.Sums["a.html"]}
-	d.RequiredFunctions = []string{functions.Sums["a"]}
+	d := &models.Deploy{ID: "deploy-id"}
+	// The API returns one sum for each record that is not uploaded, so the sum
+	// that the two files share and the sum that the two bundles share occur
+	// two times.
+	d.Required = []string{files.Sums["a.html"], files.Sums["b.html"]}
+	d.RequiredFunctions = []string{functions.Sums["a"], functions.Sums["b"]}
 
 	err = client.uploadFiles(ctx, d, files, nil, fileUpload, time.Minute, false)
 	require.NoError(t, err)
-	assert.Equal(t, 1, serverRequests)
+	assert.Equal(t, []string{"/api/v1/deploys/deploy-id/files/a.html"}, requestPaths)
 
+	// A function is created from the name in the upload request, so each
+	// function needs its own upload.
+	requestPaths = nil
 	err = client.uploadFiles(ctx, d, functions, nil, functionUpload, time.Minute, false)
 	require.NoError(t, err)
-	assert.Equal(t, 2, serverRequests)
+	assert.Equal(t, []string{"/api/v1/deploys/deploy-id/functions/a", "/api/v1/deploys/deploy-id/functions/b"}, requestPaths)
 }
 
 func TestUploadFunctions_RetryCountHeader(t *testing.T) {
