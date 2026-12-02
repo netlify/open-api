@@ -1281,6 +1281,11 @@ paths:
       summary: List a site's builds
       tags: [build]
       parameters:
+        - name: sha
+          type: string
+          in: query
+          required: false
+          description: Filter builds by commit SHA
         - $ref: '#/parameters/page'
         - $ref: '#/parameters/perPage'
       responses:

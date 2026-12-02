@@ -66,6 +66,11 @@ type ListSiteBuildsParams struct {
 	Page *int32
 	/*PerPage*/
 	PerPage *int32
+	/*Sha
+	  Filter builds by commit SHA
+
+	*/
+	Sha *string
 	/*SiteID*/
 	SiteID string
 
@@ -129,6 +134,17 @@ func (o *ListSiteBuildsParams) SetPerPage(perPage *int32) {
 	o.PerPage = perPage
 }
 
+// WithSha adds the sha to the list site builds params
+func (o *ListSiteBuildsParams) WithSha(sha *string) *ListSiteBuildsParams {
+	o.SetSha(sha)
+	return o
+}
+
+// SetSha adds the sha to the list site builds params
+func (o *ListSiteBuildsParams) SetSha(sha *string) {
+	o.Sha = sha
+}
+
 // WithSiteID adds the siteID to the list site builds params
 func (o *ListSiteBuildsParams) WithSiteID(siteID string) *ListSiteBuildsParams {
 	o.SetSiteID(siteID)
@@ -174,6 +190,22 @@ func (o *ListSiteBuildsParams) WriteToRequest(r runtime.ClientRequest, reg strfm
 		qPerPage := swag.FormatInt32(qrPerPage)
 		if qPerPage != "" {
 			if err := r.SetQueryParam("per_page", qPerPage); err != nil {
+				return err
+			}
+		}
+
+	}
+
+	if o.Sha != nil {
+
+		// query param sha
+		var qrSha string
+		if o.Sha != nil {
+			qrSha = *o.Sha
+		}
+		qSha := qrSha
+		if qSha != "" {
+			if err := r.SetQueryParam("sha", qSha); err != nil {
 				return err
 			}
 		}
