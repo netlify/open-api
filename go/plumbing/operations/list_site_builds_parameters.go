@@ -67,7 +67,7 @@ type ListSiteBuildsParams struct {
 	/*PerPage*/
 	PerPage *int32
 	/*Sha
-	  Filter builds by commit SHA
+	  Filter builds by commit SHA (full SHA only; abbreviated SHAs not supported)
 
 	*/
 	Sha *string

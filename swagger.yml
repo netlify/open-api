@@ -1285,7 +1285,7 @@ paths:
           type: string
           in: query
           required: false
-          description: Filter builds by commit SHA
+          description: Filter builds by commit SHA (full SHA only; abbreviated SHAs not supported)
         - $ref: '#/parameters/page'
         - $ref: '#/parameters/perPage'
       responses:
