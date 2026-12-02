@@ -113,6 +113,12 @@ type DeployOptions struct {
 	IsDraft   bool
 	SkipRetry bool
 
+	// UploadFunctionsByName uploads each function that the API requires, also
+	// when two functions have the same zip. When it is false, only the first
+	// function of each zip is uploaded, and the API creates no function for
+	// the other names.
+	UploadFunctionsByName bool
+
 	Title             string
 	Branch            string
 	CommitRef         string
@@ -597,24 +603,24 @@ func (n *Netlify) DoDeploy(ctx context.Context, options *DeployOptions, deploy *
 
 	skipRetry := options.SkipRetry
 
-	if err := n.uploadFiles(ctx, deploy, options.files, options.Observer, fileUpload, options.UploadTimeout, skipRetry); err != nil {
+	if err := n.uploadFiles(ctx, deploy, options.files, options.Observer, fileUpload, options.UploadTimeout, skipRetry, options.UploadFunctionsByName); err != nil {
 		return nil, err
 	}
 
 	if options.functions != nil {
-		if err := n.uploadFiles(ctx, deploy, options.functions, options.Observer, functionUpload, options.UploadTimeout, skipRetry); err != nil {
+		if err := n.uploadFiles(ctx, deploy, options.functions, options.Observer, functionUpload, options.UploadTimeout, skipRetry, options.UploadFunctionsByName); err != nil {
 			return nil, err
 		}
 	}
 
 	if options.edgeFunctions != nil {
-		if err := n.uploadFiles(ctx, deploy, options.edgeFunctions, options.Observer, edgeFunctionUpload, options.UploadTimeout, skipRetry); err != nil {
+		if err := n.uploadFiles(ctx, deploy, options.edgeFunctions, options.Observer, edgeFunctionUpload, options.UploadTimeout, skipRetry, options.UploadFunctionsByName); err != nil {
 			return nil, err
 		}
 	}
 
 	if options.server != nil {
-		if err := n.uploadFiles(ctx, deploy, options.server.files, options.Observer, serverUpload, options.UploadTimeout, skipRetry); err != nil {
+		if err := n.uploadFiles(ctx, deploy, options.server.files, options.Observer, serverUpload, options.UploadTimeout, skipRetry, options.UploadFunctionsByName); err != nil {
 			return nil, err
 		}
 	}
@@ -671,7 +677,7 @@ func (n *Netlify) WaitUntilDeployProcessed(ctx context.Context, d *models.Deploy
 	return n.waitForState(ctx, d, "processed")
 }
 
-func (n *Netlify) uploadFiles(ctx context.Context, d *models.Deploy, files *deployFiles, observer DeployObserver, t uploadType, timeout time.Duration, skipRetry bool) error {
+func (n *Netlify) uploadFiles(ctx context.Context, d *models.Deploy, files *deployFiles, observer DeployObserver, t uploadType, timeout time.Duration, skipRetry, uploadFunctionsByName bool) error {
 	sharedErr := &uploadError{err: nil, mutex: &sync.Mutex{}}
 	sem := make(chan int, n.uploadLimit)
 	wg := &sync.WaitGroup{}
@@ -688,40 +694,38 @@ func (n *Netlify) uploadFiles(ctx context.Context, d *models.Deploy, files *depl
 		required = d.RequiredServer
 	}
 
-	count := 0
-	for _, sha := range required {
-		if files, exist := files.Hashed[sha]; exist {
-			count += len(files)
+	var uploads, skipped []*FileBundle
+	if t == functionUpload && uploadFunctionsByName {
+		uploads = functionsWithSums(files, required)
+	} else {
+		for _, sha := range required {
+			if files, exist := files.Hashed[sha]; exist {
+				uploads = append(uploads, files[0])
+				skipped = append(skipped, files[1:]...)
+			}
 		}
 	}
 
 	log := context.GetLogger(ctx)
-	log.Infof("Uploading %v files", count)
+	log.Infof("Uploading %v files", len(uploads)+len(skipped))
+
+	for _, file := range skipped {
+		log.Infof("Skipping file with content already uploaded: %s", file.Name)
+	}
 
 	var abortErr error
-	for _, sha := range required {
-		if files, exist := files.Hashed[sha]; exist {
-			file := files[0]
+	for _, file := range uploads {
+		select {
+		case sem <- 1:
+			wg.Add(1)
+			go n.uploadFile(ctx, d, file, observer, t, timeout, wg, sem, sharedErr, skipRetry)
+		case <-ctx.Done():
+			log.Info("Context terminated, aborting file upload")
+			abortErr = errors.Wrap(ctx.Err(), "aborted file upload early")
+		}
 
-			select {
-			case sem <- 1:
-				wg.Add(1)
-				go n.uploadFile(ctx, d, file, observer, t, timeout, wg, sem, sharedErr, skipRetry)
-			case <-ctx.Done():
-				log.Info("Context terminated, aborting file upload")
-				abortErr = errors.Wrap(ctx.Err(), "aborted file upload early")
-			}
-
-			if abortErr != nil {
-				break
-			}
-
-			if len(files) > 1 {
-				skippedFiles := files[1:]
-				for _, file := range skippedFiles {
-					log.Infof("Skipping file with content already uploaded: %s", file.Name)
-				}
-			}
+		if abortErr != nil {
+			break
 		}
 	}
 
@@ -736,6 +740,25 @@ func (n *Netlify) uploadFiles(ctx context.Context, d *models.Deploy, files *depl
 	}
 
 	return sharedErr.err
+}
+
+// functionsWithSums returns each function that has one of the given sums.
+//
+// The API creates a function from the name in the upload request. Thus, each
+// function needs its own upload, also when its zip is the same as the zip of a
+// different function. The API returns one sum for each function that is not
+// uploaded, so a sum that many functions share occurs more than one time.
+func functionsWithSums(functions *deployFiles, sums []string) []*FileBundle {
+	var bundles []*FileBundle
+	seen := make(map[string]struct{}, len(sums))
+	for _, sum := range sums {
+		if _, dup := seen[sum]; dup {
+			continue
+		}
+		seen[sum] = struct{}{}
+		bundles = append(bundles, functions.Hashed[sum]...)
+	}
+	return bundles
 }
 
 func (n *Netlify) uploadFile(ctx context.Context, d *models.Deploy, f *FileBundle, c DeployObserver, t uploadType, timeout time.Duration, wg *sync.WaitGroup, sem chan int, sharedErr *uploadError, skipRetry bool) {
