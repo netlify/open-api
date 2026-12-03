@@ -30,6 +30,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Node.js 22 bundles npm 10, which ignores the release-age and
+      # install-script settings in .npmrc
+      - name: Install npm 11
+        # Exact version; npm itself cannot come from the lockfile
+        run: npm install -g npm@11.21.3 # zizmor: ignore[adhoc-packages]
       - name: Install dependencies
         run: npm ci
       - name: Tests
