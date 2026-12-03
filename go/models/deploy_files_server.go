@@ -50,8 +50,8 @@ type DeployFilesServer struct {
 	// Required: true
 	Sha *string `json:"sha"`
 
-	// Whether we send a visitor's requests back to the instance of the server
-	// that served them last. Defaults to false when absent.
+	// Whether we send a client's requests back to the instance of the server
+	// that served them last, if it's available. Defaults to false when absent.
 	//
 	StickySessions bool `json:"sticky_sessions,omitempty"`
 }

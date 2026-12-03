@@ -5603,8 +5603,8 @@ definitions:
           sticky_sessions:
             type: boolean
             description: |
-              Whether we send a visitor's requests back to the instance of the server
-              that served them last. Defaults to false when absent.
+              Whether we send a client's requests back to the instance of the server
+              that served them last, if it's available. Defaults to false when absent.
       function_schedules:
         type: array
         items:
