@@ -4,7 +4,7 @@ Contributions are welcome!
 
 The go-client is an [netlify/open-api][open-api] derived http client generated using [go-swagger][go-swagger]. It uses go modules. To work on it please ensure the following:
 
-- You are running at least Go 1.12
+- You are running at least Go 1.26
 - You have cloned this repo OUTSIDE of the go path. (So go modules work).
 - You have a $GOPATH set up and $GOPATH/bin is added to your \$PATH
 
