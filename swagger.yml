@@ -5600,6 +5600,11 @@ definitions:
                 description: |
                   The maximum number of instances the server scales to. Defaults to the
                   highest the account's plan allows when absent.
+          sticky_sessions:
+            type: boolean
+            description: |
+              Whether we send a client's requests back to the instance of the server
+              that served them last, if it's available. Defaults to false when absent.
       function_schedules:
         type: array
         items:

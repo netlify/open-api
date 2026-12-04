@@ -513,6 +513,7 @@ func (n *Netlify) DoDeploy(ctx context.Context, options *DeployOptions, deploy *
 			ExcludedRoutes: options.server.excludedRoutes,
 			RuntimeVersion: options.server.runtimeVersion,
 			Scale:          options.server.scale,
+			StickySessions: options.server.stickySessions,
 		}
 	}
 
@@ -1397,6 +1398,7 @@ type serverBundle struct {
 	excludedRoutes []*models.ExcludedFunctionRoute
 	runtimeVersion string
 	scale          *models.DeployFilesServerScale
+	stickySessions bool
 }
 
 // bundleServer reads the deploy's Netlify Server out of the server manifest,
@@ -1457,6 +1459,7 @@ func bundleServer(ctx context.Context, serverDir dirHandle, observer DeployObser
 		region:         manifest.Server.Region,
 		instanceSize:   manifest.Server.InstanceSize,
 		runtimeVersion: manifest.Server.RuntimeVersion,
+		stickySessions: manifest.Server.StickySessions,
 	}
 	if len(manifest.Server.Routes) > 0 {
 		bundle.routes = toModelRoutes(manifest.Server.Routes)

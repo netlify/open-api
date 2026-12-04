@@ -1094,6 +1094,7 @@ func TestBundleServerReadsTheManifestServerConfig(t *testing.T) {
 			"path": %q,
 			"instanceSize": "medium",
 			"runtimeVersion": "nodejs24.x",
+			"stickySessions": true,
 			"routes": [
 				{"pattern": "/api/*", "expression": "^/api(?:/(.*))/?$", "methods": ["GET", "POST"], "prefer_static": true},
 				{"pattern": "/health", "literal": "/health"}
@@ -1110,6 +1111,7 @@ func TestBundleServerReadsTheManifestServerConfig(t *testing.T) {
 
 	assert.Equal(t, "medium", bundle.instanceSize)
 	assert.Equal(t, "nodejs24.x", bundle.runtimeVersion)
+	assert.True(t, bundle.stickySessions)
 	assert.Equal(t, []*models.FunctionRoute{
 		{Pattern: "/api/*", Expression: "^/api(?:/(.*))/?$", Methods: []string{"GET", "POST"}, PreferStatic: true},
 		{Pattern: "/health", Literal: "/health"},
@@ -1136,6 +1138,7 @@ func TestBundleServerLeavesUnsetConfigEmpty(t *testing.T) {
 	assert.Nil(t, bundle.routes)
 	assert.Nil(t, bundle.excludedRoutes)
 	assert.Nil(t, bundle.scale)
+	assert.False(t, bundle.stickySessions)
 }
 
 var errStopAfterWalk = errors.New("stop after walk")
@@ -1252,6 +1255,51 @@ func TestDoDeploySendsTheServerScale(t *testing.T) {
 
 			sum := sha256.Sum256([]byte("the server"))
 			expected := fmt.Sprintf(`{"sha":%q%s}`, hex.EncodeToString(sum[:]), tt.expectedScale)
+			assert.JSONEq(t, expected, string(payload))
+		})
+	}
+}
+
+func TestDoDeploySendsStickySessions(t *testing.T) {
+	tests := []struct {
+		name             string
+		manifestSessions string
+		expectedSessions string
+	}{
+		{name: "on", manifestSessions: `,"stickySessions":true`, expectedSessions: `,"sticky_sessions":true`},
+		{name: "off", manifestSessions: `,"stickySessions":false`, expectedSessions: ``},
+		{name: "absent", manifestSessions: ``, expectedSessions: ``},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			siteDir := t.TempDir()
+			require.NoError(t, os.WriteFile(filepath.Join(siteDir, "index.html"), []byte("Hello"), 0o644))
+
+			serverDir := t.TempDir()
+			archive := filepath.Join(serverDir, "server.tgz")
+			require.NoError(t, os.WriteFile(archive, []byte("the server"), 0o644))
+
+			manifest := fmt.Sprintf(`{"server":{"path":%q%s},"version":1}`, archive, tt.manifestSessions)
+			require.NoError(t, os.WriteFile(filepath.Join(serverDir, "manifest.json"), []byte(manifest), 0o644))
+
+			client := NewRetryable(apiClient.New("localhost", "/api/v1", []string{"http"}), strfmt.Default, 1)
+			observer := &walkCapturingObserver{}
+
+			_, err := client.DoDeploy(gocontext.Background(), &DeployOptions{
+				Dir:       siteDir,
+				ServerDir: serverDir,
+				Observer:  observer,
+			}, nil)
+			require.ErrorIs(t, err, errStopAfterWalk)
+			require.NotNil(t, observer.deployFiles)
+			require.NotNil(t, observer.deployFiles.Server)
+
+			payload, err := json.Marshal(observer.deployFiles.Server)
+			require.NoError(t, err)
+
+			sum := sha256.Sum256([]byte("the server"))
+			expected := fmt.Sprintf(`{"sha":%q%s}`, hex.EncodeToString(sum[:]), tt.expectedSessions)
 			assert.JSONEq(t, expected, string(payload))
 		})
 	}

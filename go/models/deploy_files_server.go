@@ -49,6 +49,11 @@ type DeployFilesServer struct {
 	// The SHA256 digest of the server bundle.
 	// Required: true
 	Sha *string `json:"sha"`
+
+	// Whether we send a client's requests back to the instance of the server
+	// that served them last, if it's available. Defaults to false when absent.
+	//
+	StickySessions bool `json:"sticky_sessions,omitempty"`
 }
 
 // Validate validates this deploy files server
