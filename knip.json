@@ -1,15 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["src/docs/script.js", "src/docs/redocly-plugin.js"],
-  "project": ["src/**/*.js"],
-  "rules": {
-    "files": "warn",
-    "exports": "warn",
-    "types": "warn",
-    "nsExports": "warn",
-    "nsTypes": "warn",
-    "enumMembers": "warn",
-    "namespaceMembers": "warn",
-    "duplicates": "warn"
-  }
+  "project": ["src/**/*.js"]
 }
