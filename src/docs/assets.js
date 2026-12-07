@@ -1,6 +1,5 @@
+const { cp } = require('fs/promises')
 const { basename } = require('path')
-
-const cpFile = require('cp-file')
 
 const ASSETS = [
   `${__dirname}/netlify-logo.svg`,
@@ -17,7 +16,7 @@ const copyAssets = async function (outputDir) {
 }
 
 const copyAsset = async function (path, outputDir) {
-  await cpFile(path, `${outputDir}/${basename(path)}`)
+  await cp(path, `${outputDir}/${basename(path)}`)
 }
 
 module.exports = { copyAssets }
