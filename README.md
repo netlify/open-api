@@ -78,7 +78,7 @@ var swaggerClient = new SwaggerClient('https://open-api.netlify.com/swagger.json
 The spec uses these `x-` fields on operations:
 
 - `x-internal: true`: the operation is for Netlify's own clients and is left out of the public docs.
-- `x-agent-runner: true`: an Agent Runner session token can call the operation. Bitballoon decides this from the `agent_runner_session` role capabilities and the checks in each controller. When either changes, update this field.
+- `x-agent-runner: true`: a request with an Agent Runner session token can reach the operation in at least one session mode. This includes operations that need no token at all. Bitballoon decides what the token can reach, from the `agent_runner_session` role capabilities and the checks in each controller. When either changes, update this field.
 
 ## Contributing
 

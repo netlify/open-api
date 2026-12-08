@@ -1806,6 +1806,7 @@ paths:
   /deploys/{deploy_id}/server/{code_sha}:
     put:
       operationId: uploadDeployServer
+      x-agent-runner: true
       summary: Upload a deploy's Netlify Server bundle
       tags: [deploy]
       consumes:
@@ -1840,6 +1841,7 @@ paths:
   /deploys/{deploy_id}/edge_functions/{code_sha}:
     put:
       operationId: uploadDeployEdgeFunction
+      x-agent-runner: true
       summary: Upload a deploy's edge functions bundle
       tags: [edgeFunction]
       consumes:
@@ -2106,6 +2108,7 @@ paths:
   /oauth/tickets:
     post:
       operationId: createTicket
+      x-agent-runner: true
       summary: Create an OAuth ticket
       tags: [ticket]
       parameters:
@@ -2138,6 +2141,7 @@ paths:
   /oauth/tickets/{ticket_id}:
     get:
       operationId: showTicket
+      x-agent-runner: true
       summary: Get an OAuth ticket
       tags: [ticket]
       parameters:
@@ -2155,6 +2159,7 @@ paths:
   /oauth/tickets/{ticket_id}/exchange:
     post:
       operationId: exchangeTicket
+      x-agent-runner: true
       summary: Exchange an OAuth ticket for an access token
       tags: [accessToken]
       parameters:
@@ -4021,6 +4026,7 @@ paths:
   /ai-gateway/providers:
     get:
       operationId: getAIGatewayProviders
+      x-agent-runner: true
       summary: List AI Gateway providers and models
       tags: [aiGateway]
       security: []
@@ -4117,6 +4123,7 @@ paths:
           $ref: '#/responses/error'
     get:
       operationId: getSiteDatabase
+      x-agent-runner: true
       summary: Get a site database
       tags: [database]
       description: Returns the database connection string for the specified site.
@@ -4188,6 +4195,7 @@ paths:
         required: true
     get:
       operationId: listSiteDatabaseBranches
+      x-agent-runner: true
       summary: List database branches
       tags: [database]
       description: Returns all branches for the site's database with compute status and metadata.
@@ -4366,6 +4374,7 @@ paths:
           $ref: '#/responses/error'
     get:
       operationId: getSiteDatabaseComputeSettings
+      x-agent-runner: true
       summary: Get database compute settings
       tags: [database]
       description: >-
@@ -4403,6 +4412,7 @@ paths:
         required: true
     get:
       operationId: listSiteDatabaseMigrations
+      x-agent-runner: true
       summary: List database migrations
       tags: [database]
       description: >-
@@ -4439,6 +4449,7 @@ paths:
         description: The migration name
     get:
       operationId: getSiteDatabaseMigration
+      x-agent-runner: true
       summary: Get a database migration
       tags: [database]
       description: >-
@@ -4530,6 +4541,7 @@ paths:
         required: true
     get:
       operationId: listSiteDatabaseSnapshots
+      x-agent-runner: true
       summary: List database snapshots
       tags: [database]
       description: Returns all snapshots for the site's database.
