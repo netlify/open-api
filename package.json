@@ -27,7 +27,7 @@
     "npm-run-all2": "^8.0.4",
     "openapi-typescript": "^5.4.2",
     "prettier": "^2.8.7",
-    "swagger-parser": "^8.0.1",
+    "swagger-parser": "^10.0.0",
     "swagger2openapi": "^7.0.8",
     "tinyexec": "^1.4.0"
   },
