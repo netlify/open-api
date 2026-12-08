@@ -17,14 +17,13 @@
   "devDependencies": {
     "@netlify/config": "^25.6.1",
     "@redocly/cli": "^1.0.0-beta.128",
-    "analytics": "^0.2.0",
-    "analytics-plugin-ga": "^0.1.5",
     "ava": "^5.2.0",
     "eslint": "^8.38.0",
     "eslint-config-prettier": "^8.8.0",
     "eslint-plugin-import": "^2.27.5",
     "eslint-plugin-n": "^15.7.0",
     "eslint-plugin-prettier": "^4.2.1",
+    "knip": "^6.49.0",
     "npm-run-all2": "^8.0.4",
     "openapi-typescript": "^5.4.2",
     "prettier": "^2.8.7",
@@ -63,6 +62,7 @@
     "lint": "run-s eslint prettier",
     "eslint": "eslint --fix \"src/**/*.js\"",
     "prettier": "prettier --write --loglevel warn \"src/**/*.js\" \"*.{js,md,yml,json}\" \"!CHANGELOG.md\"",
+    "knip": "knip",
     "unit": "ava"
   },
   "allowScripts": {

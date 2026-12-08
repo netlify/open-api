@@ -1,0 +1,5 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["src/docs/script.js", "src/docs/redocly-plugin.js"],
+  "project": ["src/**/*.js"]
+}
