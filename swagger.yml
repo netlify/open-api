@@ -54,6 +54,7 @@ paths:
   /sites:
     get:
       operationId: listSites
+      x-agent-runner: true
       summary: List sites
       tags: [site]
       parameters:
@@ -111,6 +112,7 @@ paths:
         required: true
     get:
       operationId: getSite
+      x-agent-runner: true
       summary: Get a site
       tags: [site]
       parameters:
@@ -209,6 +211,7 @@ paths:
           $ref: '#/responses/error'
     get:
       operationId: showSiteTLSCertificate
+      x-agent-runner: true
       summary: Get a site's TLS certificate
       tags: [sniCertificate]
       parameters:
@@ -226,6 +229,7 @@ paths:
   /sites/{site_id}/ssl/certificates:
     get:
       operationId: getAllCertificates
+      x-agent-runner: true
       summary: List TLS certificates for a site's domain
       description: Returns details about the certificates associated with a domain. The site must be using the domain.
       tags: [sniCertificate]
@@ -254,6 +258,7 @@ paths:
       tags:
         - environmentVariables
       operationId: getEnvVars
+      x-agent-runner: true
       summary: List environment variables for a team or site
       parameters:
         - name: account_id
@@ -368,6 +373,7 @@ paths:
       tags:
         - environmentVariables
       operationId: getSiteEnvVars
+      x-agent-runner: true
       summary: List environment variables for a site
       parameters:
         - name: context_name
@@ -412,6 +418,7 @@ paths:
       tags:
         - environmentVariables
       operationId: getEnvVar
+      x-agent-runner: true
       summary: Get an environment variable
       parameters:
         - name: account_id
@@ -622,6 +629,7 @@ paths:
   /sites/{site_id}/functions:
     get:
       operationId: searchSiteFunctions
+      x-agent-runner: true
       summary: Search a site's functions
       tags: [function]
       parameters:
@@ -646,6 +654,7 @@ paths:
   /sites/{site_id}/forms:
     get:
       operationId: listSiteForms
+      x-agent-runner: true
       summary: List a site's forms
       tags: [form]
       parameters:
@@ -685,6 +694,7 @@ paths:
   /sites/{site_id}/submissions:
     get:
       operationId: listSiteSubmissions
+      x-agent-runner: true
       summary: List a site's form submissions
       tags: [submission]
       parameters:
@@ -706,6 +716,7 @@ paths:
   /sites/{site_id}/files:
     get:
       operationId: listSiteFiles
+      x-agent-runner: true
       summary: List a site's files
       tags: [file]
       parameters:
@@ -845,6 +856,7 @@ paths:
   /sites/{site_id}/files/{file_path}:
     get:
       operationId: getSiteFileByPathName
+      x-agent-runner: true
       summary: Get a site file by path
       tags: [file]
       parameters:
@@ -896,6 +908,7 @@ paths:
         required: true
     get:
       operationId: listSiteSnippets
+      x-agent-runner: true
       summary: List a site's snippets
       tags: [snippet]
       responses:
@@ -938,6 +951,7 @@ paths:
         required: true
     get:
       operationId: getSiteSnippet
+      x-agent-runner: true
       summary: Get a snippet
       tags: [snippet]
       responses:
@@ -1129,6 +1143,7 @@ paths:
         in: query
     get:
       operationId: listSiteDeploys
+      x-agent-runner: true
       summary: List a site's deploys
       tags: [deploy]
       parameters:
@@ -1145,6 +1160,7 @@ paths:
           $ref: '#/responses/error'
     post:
       operationId: createSiteDeploy
+      x-agent-runner: true
       summary: Create a deploy
       tags: [deploy]
       parameters:
@@ -1166,6 +1182,7 @@ paths:
   /sites/{site_id}/deploys/{deploy_id}:
     get:
       operationId: getSiteDeploy
+      x-agent-runner: true
       summary: Get a site's deploy
       tags: [deploy]
       parameters:
@@ -1186,6 +1203,7 @@ paths:
           $ref: '#/responses/error'
     put:
       operationId: updateSiteDeploy
+      x-agent-runner: true
       summary: Update a deploy
       tags: [deploy]
       parameters:
@@ -1234,6 +1252,7 @@ paths:
   /deploys/{deploy_id}/cancel:
     post:
       operationId: cancelSiteDeploy
+      x-agent-runner: true
       summary: Cancel a deploy
       tags: [deploy]
       parameters:
@@ -1386,6 +1405,7 @@ paths:
         required: true
     get:
       operationId: listSiteDeployedBranches
+      x-agent-runner: true
       summary: List a site's deployed branches
       tags: [deployedBranch]
       responses:
@@ -1564,6 +1584,7 @@ paths:
         required: true
     get:
       operationId: getDNSForSite
+      x-agent-runner: true
       summary: Get a site's DNS configuration
       tags: [dnsZone]
       responses:
@@ -1608,6 +1629,7 @@ paths:
   /deploys/{deploy_id}:
     get:
       operationId: getDeploy
+      x-agent-runner: true
       summary: Get a deploy
       tags: [deploy]
       parameters:
@@ -1640,6 +1662,7 @@ paths:
   /deploys/{deploy_id}/validations_report:
     patch:
       operationId: updateDeployValidations
+      x-agent-runner: true
       summary: Update a deploy's validations report
       tags: [deploy]
       description: Updates the deploy validations report for a deploy.
@@ -1707,6 +1730,7 @@ paths:
   /deploys/{deploy_id}/files/{path}:
     put:
       operationId: uploadDeployFile
+      x-agent-runner: true
       summary: Upload a deploy file
       tags: [file]
       consumes:
@@ -1739,6 +1763,7 @@ paths:
   /deploys/{deploy_id}/functions/{name}:
     put:
       operationId: uploadDeployFunction
+      x-agent-runner: true
       summary: Upload a deploy function
       tags: [function]
       consumes:
@@ -1844,6 +1869,7 @@ paths:
     put:
       x-internal: true
       operationId: updatePlugin
+      x-agent-runner: true
       summary: Update a site's build plugin
       tags: [x-internal]
       description: 'This is an internal-only endpoint.'
@@ -1871,6 +1897,7 @@ paths:
     get:
       x-internal: true
       operationId: getLatestPluginRuns
+      x-agent-runner: true
       summary: List a site's latest build plugin runs
       tags: [x-internal]
       description: 'This is an internal-only endpoint.'
@@ -1901,6 +1928,7 @@ paths:
     post:
       x-internal: true
       operationId: createPluginRun
+      x-agent-runner: true
       summary: Create a build plugin run
       tags: [x-internal]
       description: 'This is an internal-only endpoint.'
@@ -1923,6 +1951,7 @@ paths:
   /forms/{form_id}/submissions:
     get:
       operationId: listFormSubmissions
+      x-agent-runner: true
       summary: List a form's submissions
       tags: [submission]
       parameters:
@@ -1944,6 +1973,7 @@ paths:
   /hooks:
     get:
       operationId: listHooksBySiteId
+      x-agent-runner: true
       summary: List a site's outgoing hooks
       description: Returns the outgoing hooks for a site. Pass `form_id` or `event` to filter the results.
       tags: [hook]
@@ -2000,6 +2030,7 @@ paths:
         required: true
     get:
       operationId: getHook
+      x-agent-runner: true
       summary: Get an outgoing hook
       tags: [hook]
       responses:
@@ -2054,6 +2085,7 @@ paths:
   /hooks/types:
     get:
       operationId: listHookTypes
+      x-agent-runner: true
       summary: List outgoing hook types
       description: Returns the available outgoing hook types. When `site_id` is given, returns only the types available to that site.
       tags: [hookType]
@@ -2365,6 +2397,7 @@ paths:
   /accounts:
     get:
       operationId: listAccountsForUser
+      x-agent-runner: true
       summary: List the current user's teams
       tags: [accountMembership]
       parameters:
@@ -2406,6 +2439,7 @@ paths:
         required: true
     get:
       operationId: getAccount
+      x-agent-runner: true
       summary: Get a team
       tags: [accountMembership]
       responses:
@@ -2473,6 +2507,7 @@ paths:
   /agent_runners:
     get:
       operationId: listAgentRunners
+      x-agent-runner: true
       summary: List a site's agent runs
       tags: [agentRunner]
       description: >-
@@ -2664,6 +2699,7 @@ paths:
         required: true
     get:
       operationId: getAgentRunner
+      x-agent-runner: true
       summary: Get an agent run
       tags: [agentRunner]
       responses:
@@ -2675,6 +2711,7 @@ paths:
           $ref: '#/responses/error'
     patch:
       operationId: updateAgentRunner
+      x-agent-runner: true
       summary: Update an agent run
       tags: [agentRunner]
       responses:
@@ -2729,6 +2766,7 @@ paths:
         required: true
     get:
       operationId: getAgentRunnerDiff
+      x-agent-runner: true
       summary: Get an agent run's diff
       tags: [agentRunner]
       description: >-
@@ -2783,6 +2821,7 @@ paths:
     post:
       x-internal: true
       operationId: agentRunnerPullRequest
+      x-agent-runner: true
       summary: Open a pull request from an agent run
       description: >-
         Queues a pull request for the run's diff (`result_diff`). The pull request is created in the background, so
@@ -2812,6 +2851,7 @@ paths:
     post:
       x-internal: true
       operationId: agentRunnerCommitToBranch
+      x-agent-runner: true
       summary: Commit an agent run's changes to a branch
       description: >-
         Queues a commit of the run's diff to `target_branch`. The commit is made in the background:
@@ -2847,6 +2887,7 @@ paths:
         required: true
     get:
       operationId: listAgentRunnerSessions
+      x-agent-runner: true
       summary: List an agent run's sessions
       tags: [agentRunnerSession]
       parameters:
@@ -2950,6 +2991,7 @@ paths:
         required: true
     get:
       operationId: getAgentRunnerSession
+      x-agent-runner: true
       summary: Get an agent run session
       tags: [agentRunnerSession]
       responses:
@@ -2961,6 +3003,7 @@ paths:
           $ref: '#/responses/error'
     patch:
       operationId: updateAgentRunnerSession
+      x-agent-runner: true
       summary: Update an agent run session
       tags: [agentRunnerSession]
       parameters:
@@ -3027,6 +3070,7 @@ paths:
         required: true
     post:
       operationId: answerAgentRunnerSession
+      x-agent-runner: true
       summary: Answer an agent run session's pending interaction
       tags: [agentRunnerSession]
       description: >-
@@ -3071,6 +3115,7 @@ paths:
         required: true
     get:
       operationId: listFormSubmission
+      x-agent-runner: true
       summary: Get a form submission
       tags: [submission]
       parameters:
@@ -3107,6 +3152,7 @@ paths:
         required: true
     get:
       operationId: listServiceInstancesForSite
+      x-agent-runner: true
       summary: List a site's add-on instances
       tags: [serviceInstance]
       responses:
@@ -3163,6 +3209,7 @@ paths:
         required: true
     get:
       operationId: showServiceInstance
+      x-agent-runner: true
       summary: Get an add-on instance
       tags: [serviceInstance]
       responses:
@@ -3217,6 +3264,7 @@ paths:
         description: The Identity user's UUID.
     get:
       operationId: getIdentityUser
+      x-agent-runner: true
       summary: Get an Identity user
       description: >-
         Returns one Identity user by ID. Agent runner tokens receive only the user's ID, email,
@@ -3243,6 +3291,7 @@ paths:
         description: The site's Identity instance ID, returned as `identity_instance_id` by `getSite`.
     post:
       operationId: lookupIdentityUser
+      x-agent-runner: true
       summary: Look up an Identity user by email
       description: >-
         Returns the one Identity user with this exact email. Matching ignores case and trailing
@@ -3367,6 +3416,7 @@ paths:
           $ref: '#/responses/error'
     get:
       operationId: getSplitTests
+      x-agent-runner: true
       summary: List a site's split tests
       tags: [splitTest]
       responses:
@@ -3409,6 +3459,7 @@ paths:
           $ref: '#/responses/error'
     get:
       operationId: getSplitTest
+      x-agent-runner: true
       summary: Get a split test
       tags: [splitTest]
       responses:
@@ -3484,6 +3535,7 @@ paths:
           $ref: '#/responses/error'
     get:
       operationId: getDnsZones
+      x-agent-runner: true
       summary: List DNS zones
       description: Returns the DNS zones for the team given by `account_slug`, or all DNS zones the current user can access.
       tags: [dnsZone]
@@ -3509,6 +3561,7 @@ paths:
         required: true
     get:
       operationId: getDnsZone
+      x-agent-runner: true
       summary: Get a DNS zone
       tags: [dnsZone]
       responses:
@@ -3571,6 +3624,7 @@ paths:
         required: true
     get:
       operationId: getDnsRecords
+      x-agent-runner: true
       summary: List a DNS zone's records
       tags: [dnsZone]
       responses:
@@ -3613,6 +3667,7 @@ paths:
         required: true
     get:
       operationId: getIndividualDnsRecord
+      x-agent-runner: true
       summary: Get a DNS record
       tags: [dnsZone]
       responses:
@@ -3641,6 +3696,7 @@ paths:
         required: true
     get:
       operationId: listSiteDevServers
+      x-agent-runner: true
       summary: List a site's dev servers
       tags: [devServer]
       parameters:
@@ -3705,6 +3761,7 @@ paths:
         required: true
     get:
       operationId: getSiteDevServer
+      x-agent-runner: true
       summary: Get a dev server
       tags: [devServer]
       responses:
@@ -3727,6 +3784,7 @@ paths:
     post:
       x-internal: true
       operationId: markDevServerActivity
+      x-agent-runner: true
       summary: Record dev server activity
       tags: [devServer]
       responses:
@@ -3748,6 +3806,7 @@ paths:
         required: true
     post:
       operationId: updateDevServerState
+      x-agent-runner: true
       summary: Update a dev server's state
       tags: [devServer]
       parameters:
@@ -3786,6 +3845,7 @@ paths:
         required: true
     get:
       operationId: listSiteDevServerHooks
+      x-agent-runner: true
       summary: List a site's dev server hooks
       tags: [devServerHook]
       responses:
@@ -3828,6 +3888,7 @@ paths:
         required: true
     get:
       operationId: getSiteDevServerHook
+      x-agent-runner: true
       summary: Get a dev server hook
       tags: [devServerHook]
       responses:
@@ -3873,6 +3934,7 @@ paths:
     get:
       x-internal: true
       operationId: listSiteAgentRunnerHooks
+      x-agent-runner: true
       summary: List a site's agent runner hooks
       tags: [agentRunnerHook]
       responses:
@@ -3917,6 +3979,7 @@ paths:
     get:
       x-internal: true
       operationId: getSiteAgentRunnerHook
+      x-agent-runner: true
       summary: Get an agent runner hook
       tags: [agentRunnerHook]
       responses:
@@ -3982,6 +4045,7 @@ paths:
         description: The site ID
     get:
       operationId: getAIGatewayToken
+      x-agent-runner: true
       summary: Get a site's AI Gateway token
       tags: [aiGateway]
       responses:
@@ -4003,6 +4067,7 @@ paths:
         description: The account ID
     get:
       operationId: getAccountAIGatewayToken
+      x-agent-runner: true
       summary: Get a team's AI Gateway token
       tags: [aiGateway]
       responses:
@@ -4025,6 +4090,7 @@ paths:
         required: true
     post:
       operationId: createSiteDatabase
+      x-agent-runner: true
       summary: Create a site database
       tags: [database]
       description: >-
@@ -4089,6 +4155,7 @@ paths:
         required: true
     post:
       operationId: createSiteDatabaseBranch
+      x-agent-runner: true
       summary: Create a database branch
       tags: [database]
       description: >-
@@ -4144,6 +4211,7 @@ paths:
         description: The branch ID
     get:
       operationId: getSiteDatabaseBranch
+      x-agent-runner: true
       summary: Get a database branch
       tags: [database]
       description: Returns the database branch connection string for a specific branch.
