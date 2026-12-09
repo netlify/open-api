@@ -2,7 +2,7 @@ const { mkdtemp, rm } = require('fs/promises')
 const { tmpdir } = require('os')
 const { join, normalize } = require('path')
 
-const execa = require('execa')
+const { x } = require('tinyexec')
 
 const { copyAssets } = require('./assets')
 const { injectContent } = require('./inject')
@@ -21,12 +21,12 @@ const redocCli = async function () {
   const bundleDir = await mkdtemp(join(tmpdir(), 'netlify-open-api-docs-'))
   const bundlePath = join(bundleDir, 'docs.yml')
   try {
-    await execa(
+    await x(
       'redocly',
       ['bundle', 'docs@latest', `--output=${bundlePath}`],
-      { stdio: 'inherit' }
+      EXEC_OPTIONS
     )
-    await execa(
+    await x(
       'redocly',
       [
         `--title=${TITLE}`,
@@ -40,7 +40,7 @@ const redocCli = async function () {
         'build-docs',
         bundlePath,
       ],
-      { stdio: 'inherit' }
+      EXEC_OPTIONS
     )
   } finally {
     await rm(bundleDir, { recursive: true, force: true })
@@ -48,6 +48,7 @@ const redocCli = async function () {
   await injectContent(OUTPUT_PATH)
 }
 
+const EXEC_OPTIONS = { nodeOptions: { stdio: 'inherit' }, throwOnError: true }
 const TITLE = 'Netlify API documentation'
 const HEADINGS_TEXT_COLOR = '#00c2b2'
 const MENU_BACKGROUND_COLOR = '#ffffff'

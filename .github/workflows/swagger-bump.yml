@@ -4,17 +4,25 @@ on:
   push:
     branches:
       - release-*
+permissions: {}
+
 jobs:
   swagger-bump:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # needed by stefanzweifel/git-auto-commit-action to push the commit
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # git-auto-commit-action pushes with the checkout's credentials
+          persist-credentials: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
           check-latest: true
           registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
       - run: npm run bump-swagger
-      - uses: stefanzweifel/git-auto-commit-action@v4
+      - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
         with:
           commit_message: 'chore: bump swagger.yml file'
