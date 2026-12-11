@@ -23,7 +23,7 @@ You can view the definition using [Swagger UI](https://swagger.io/tools/swagger-
 [![Github release][git-img]][git]
 
 ```console
-$ go get github.com/netlify/open-api/...
+$ go get github.com/netlify/open-api/v3/...
 ```
 
 - [Porcelain](https://godoc.org/github.com/netlify/open-api/v3/go/porcelain): High level interactions and operations
