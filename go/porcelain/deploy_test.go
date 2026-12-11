@@ -1094,6 +1094,7 @@ func TestBundleServerReadsTheManifestServerConfig(t *testing.T) {
 			"path": %q,
 			"instanceSize": "medium",
 			"runtimeVersion": "nodejs24.x",
+			"generator": "@astrojs/netlify@8.2.14",
 			"stickySessions": true,
 			"routes": [
 				{"pattern": "/api/*", "expression": "^/api(?:/(.*))/?$", "methods": ["GET", "POST"], "prefer_static": true},
@@ -1111,6 +1112,7 @@ func TestBundleServerReadsTheManifestServerConfig(t *testing.T) {
 
 	assert.Equal(t, "medium", bundle.instanceSize)
 	assert.Equal(t, "nodejs24.x", bundle.runtimeVersion)
+	assert.Equal(t, "@astrojs/netlify@8.2.14", bundle.generator)
 	assert.True(t, bundle.stickySessions)
 	assert.Equal(t, []*models.FunctionRoute{
 		{Pattern: "/api/*", Expression: "^/api(?:/(.*))/?$", Methods: []string{"GET", "POST"}, PreferStatic: true},
@@ -1135,6 +1137,7 @@ func TestBundleServerLeavesUnsetConfigEmpty(t *testing.T) {
 
 	assert.Empty(t, bundle.instanceSize)
 	assert.Empty(t, bundle.runtimeVersion)
+	assert.Empty(t, bundle.generator)
 	assert.Nil(t, bundle.routes)
 	assert.Nil(t, bundle.excludedRoutes)
 	assert.Nil(t, bundle.scale)
@@ -1169,6 +1172,7 @@ func TestDoDeploySendsTheServerConfig(t *testing.T) {
 			"region": "cmh",
 			"instanceSize": "large",
 			"runtimeVersion": "nodejs24.x",
+			"generator": "@astrojs/netlify@8.2.14",
 			"routes": [{"pattern": "/*", "expression": "^(?:/(.*))/?$", "prefer_static": true}],
 			"excludedRoutes": [{"pattern": "/static/*", "expression": "^/static(?:/(.*))/?$"}]
 		},
@@ -1195,6 +1199,7 @@ func TestDoDeploySendsTheServerConfig(t *testing.T) {
 	assert.Equal(t, "cmh", server.Region)
 	assert.Equal(t, models.DeployFilesServerInstanceSizeLarge, server.InstanceSize)
 	assert.Equal(t, "nodejs24.x", server.RuntimeVersion)
+	assert.Equal(t, "@astrojs/netlify@8.2.14", server.Generator)
 	assert.Equal(t, []*models.FunctionRoute{
 		{Pattern: "/*", Expression: "^(?:/(.*))/?$", PreferStatic: true},
 	}, server.Routes)
