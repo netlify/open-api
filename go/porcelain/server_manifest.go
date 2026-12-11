@@ -16,6 +16,7 @@ type serverManifestEntry struct {
 	Routes         []functionRoute         `json:"routes"`
 	ExcludedRoutes []excludedFunctionRoute `json:"excludedRoutes"`
 	RuntimeVersion string                  `json:"runtimeVersion"`
+	Generator      string                  `json:"generator"`
 	Scale          *serverManifestScale    `json:"scale"`
 	StickySessions bool                    `json:"stickySessions"`
 }

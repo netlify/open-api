@@ -24,6 +24,11 @@ type DeployFilesServer struct {
 	// Paths within `routes` that the server does not handle.
 	ExcludedRoutes []*ExcludedFunctionRoute `json:"excluded_routes,omitempty"`
 
+	// The tool that generated the server, such as a framework adapter and its
+	// version.
+	//
+	Generator string `json:"generator,omitempty"`
+
 	// The size of the instances the server runs on. A default size is used when
 	// absent.
 	//

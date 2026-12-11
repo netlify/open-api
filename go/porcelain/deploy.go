@@ -512,6 +512,7 @@ func (n *Netlify) DoDeploy(ctx context.Context, options *DeployOptions, deploy *
 			Routes:         options.server.routes,
 			ExcludedRoutes: options.server.excludedRoutes,
 			RuntimeVersion: options.server.runtimeVersion,
+			Generator:      options.server.generator,
 			Scale:          options.server.scale,
 			StickySessions: options.server.stickySessions,
 		}
@@ -1397,6 +1398,7 @@ type serverBundle struct {
 	routes         []*models.FunctionRoute
 	excludedRoutes []*models.ExcludedFunctionRoute
 	runtimeVersion string
+	generator      string
 	scale          *models.DeployFilesServerScale
 	stickySessions bool
 }
@@ -1459,6 +1461,7 @@ func bundleServer(ctx context.Context, serverDir dirHandle, observer DeployObser
 		region:         manifest.Server.Region,
 		instanceSize:   manifest.Server.InstanceSize,
 		runtimeVersion: manifest.Server.RuntimeVersion,
+		generator:      manifest.Server.Generator,
 		stickySessions: manifest.Server.StickySessions,
 	}
 	if len(manifest.Server.Routes) > 0 {
