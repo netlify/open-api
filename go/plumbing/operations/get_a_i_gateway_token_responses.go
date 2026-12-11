@@ -12,7 +12,7 @@ import (
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
 
-	"github.com/netlify/open-api/v2/go/models"
+	"github.com/netlify/open-api/v3/go/models"
 )
 
 // GetAIGatewayTokenReader is a Reader for the GetAIGatewayToken structure.

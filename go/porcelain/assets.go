@@ -8,9 +8,9 @@ import (
 	"mime/multipart"
 	"net/http"
 
-	"github.com/netlify/open-api/v2/go/models"
-	"github.com/netlify/open-api/v2/go/plumbing/operations"
-	"github.com/netlify/open-api/v2/go/porcelain/context"
+	"github.com/netlify/open-api/v3/go/models"
+	"github.com/netlify/open-api/v3/go/plumbing/operations"
+	"github.com/netlify/open-api/v3/go/porcelain/context"
 
 	"github.com/sirupsen/logrus"
 )

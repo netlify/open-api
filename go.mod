@@ -1,4 +1,4 @@
-module github.com/netlify/open-api/v2
+module github.com/netlify/open-api/v3
 
 go 1.26
 
