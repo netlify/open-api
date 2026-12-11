@@ -1,8 +1,8 @@
 package porcelain
 
 import (
-	"github.com/netlify/open-api/v2/go/plumbing"
-	"github.com/netlify/open-api/v2/go/porcelain/http"
+	"github.com/netlify/open-api/v3/go/plumbing"
+	"github.com/netlify/open-api/v3/go/porcelain/http"
 
 	"github.com/go-openapi/runtime"
 	httptransport "github.com/go-openapi/runtime/client"
