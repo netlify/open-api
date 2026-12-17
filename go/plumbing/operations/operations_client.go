@@ -253,6 +253,8 @@ type ClientService interface {
 
 	ListAgentRunners(params *ListAgentRunnersParams, authInfo runtime.ClientAuthInfoWriter) (*ListAgentRunnersOK, error)
 
+	ListDeployFiles(params *ListDeployFilesParams, authInfo runtime.ClientAuthInfoWriter) (*ListDeployFilesOK, error)
+
 	ListDeployKeys(params *ListDeployKeysParams, authInfo runtime.ClientAuthInfoWriter) (*ListDeployKeysOK, error)
 
 	ListFormSubmission(params *ListFormSubmissionParams, authInfo runtime.ClientAuthInfoWriter) (*ListFormSubmissionOK, error)
@@ -4357,6 +4359,40 @@ func (a *Client) ListAgentRunners(params *ListAgentRunnersParams, authInfo runti
 	}
 	// unexpected success response
 	unexpectedSuccess := result.(*ListAgentRunnersDefault)
+	return nil, runtime.NewAPIError("unexpected success response: content available as default response in error", unexpectedSuccess, unexpectedSuccess.Code())
+}
+
+/*
+ListDeployFiles lists a deploy s files
+*/
+func (a *Client) ListDeployFiles(params *ListDeployFilesParams, authInfo runtime.ClientAuthInfoWriter) (*ListDeployFilesOK, error) {
+	// TODO: Validate the params before sending
+	if params == nil {
+		params = NewListDeployFilesParams()
+	}
+
+	result, err := a.transport.Submit(&runtime.ClientOperation{
+		ID:                 "listDeployFiles",
+		Method:             "GET",
+		PathPattern:        "/deploys/{deploy_id}/files",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &ListDeployFilesReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	})
+	if err != nil {
+		return nil, err
+	}
+	success, ok := result.(*ListDeployFilesOK)
+	if ok {
+		return success, nil
+	}
+	// unexpected success response
+	unexpectedSuccess := result.(*ListDeployFilesDefault)
 	return nil, runtime.NewAPIError("unexpected success response: content available as default response in error", unexpectedSuccess, unexpectedSuccess.Code())
 }
 

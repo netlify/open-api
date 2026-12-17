@@ -1704,6 +1704,25 @@ paths:
             $ref: '#/definitions/deploy'
         default:
           $ref: '#/responses/error'
+  /deploys/{deploy_id}/files:
+    get:
+      operationId: listDeployFiles
+      summary: List a deploy's files
+      tags: [file]
+      parameters:
+        - name: deploy_id
+          type: string
+          in: path
+          required: true
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/file'
+        default:
+          $ref: '#/responses/error'
   /deploys/{deploy_id}/files/{path}:
     put:
       operationId: uploadDeployFile
