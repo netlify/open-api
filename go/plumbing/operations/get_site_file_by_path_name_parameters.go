@@ -14,6 +14,7 @@ import (
 	"github.com/go-openapi/runtime"
 	cr "github.com/go-openapi/runtime/client"
 	"github.com/go-openapi/strfmt"
+	"github.com/go-openapi/swag"
 )
 
 // NewGetSiteFileByPathNameParams creates a new GetSiteFileByPathNameParams object
@@ -63,6 +64,8 @@ type GetSiteFileByPathNameParams struct {
 
 	/*FilePath*/
 	FilePath string
+	/*Raw*/
+	Raw *bool
 	/*SiteID*/
 	SiteID string
 
@@ -115,6 +118,17 @@ func (o *GetSiteFileByPathNameParams) SetFilePath(filePath string) {
 	o.FilePath = filePath
 }
 
+// WithRaw adds the raw to the get site file by path name params
+func (o *GetSiteFileByPathNameParams) WithRaw(raw *bool) *GetSiteFileByPathNameParams {
+	o.SetRaw(raw)
+	return o
+}
+
+// SetRaw adds the raw to the get site file by path name params
+func (o *GetSiteFileByPathNameParams) SetRaw(raw *bool) {
+	o.Raw = raw
+}
+
 // WithSiteID adds the siteID to the get site file by path name params
 func (o *GetSiteFileByPathNameParams) WithSiteID(siteID string) *GetSiteFileByPathNameParams {
 	o.SetSiteID(siteID)
@@ -137,6 +151,22 @@ func (o *GetSiteFileByPathNameParams) WriteToRequest(r runtime.ClientRequest, re
 	// path param file_path
 	if err := r.SetPathParam("file_path", o.FilePath); err != nil {
 		return err
+	}
+
+	if o.Raw != nil {
+
+		// query param raw
+		var qrRaw bool
+		if o.Raw != nil {
+			qrRaw = *o.Raw
+		}
+		qRaw := swag.FormatBool(qrRaw)
+		if qRaw != "" {
+			if err := r.SetQueryParam("raw", qRaw); err != nil {
+				return err
+			}
+		}
+
 	}
 
 	// path param site_id
