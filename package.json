@@ -15,7 +15,7 @@
     "node": ">=22.13.0"
   },
   "devDependencies": {
-    "@netlify/config": "^25.6.1",
+    "@netlify/config": "^25.8.1",
     "@redocly/cli": "^1.0.0-beta.128",
     "ava": "^5.2.0",
     "eslint": "^8.38.0",
