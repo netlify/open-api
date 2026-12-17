@@ -183,6 +183,8 @@ type ClientService interface {
 
 	GetDeploy(params *GetDeployParams, authInfo runtime.ClientAuthInfoWriter) (*GetDeployOK, error)
 
+	GetDeployFileByPathName(params *GetDeployFileByPathNameParams, authInfo runtime.ClientAuthInfoWriter) (*GetDeployFileByPathNameOK, error)
+
 	GetDeployKey(params *GetDeployKeyParams, authInfo runtime.ClientAuthInfoWriter) (*GetDeployKeyOK, error)
 
 	GetDNSRecords(params *GetDNSRecordsParams, authInfo runtime.ClientAuthInfoWriter) (*GetDNSRecordsOK, error)
@@ -252,6 +254,8 @@ type ClientService interface {
 	ListAgentRunnerSessions(params *ListAgentRunnerSessionsParams, authInfo runtime.ClientAuthInfoWriter) (*ListAgentRunnerSessionsOK, error)
 
 	ListAgentRunners(params *ListAgentRunnersParams, authInfo runtime.ClientAuthInfoWriter) (*ListAgentRunnersOK, error)
+
+	ListDeployFiles(params *ListDeployFilesParams, authInfo runtime.ClientAuthInfoWriter) (*ListDeployFilesOK, error)
 
 	ListDeployKeys(params *ListDeployKeysParams, authInfo runtime.ClientAuthInfoWriter) (*ListDeployKeysOK, error)
 
@@ -3142,6 +3146,42 @@ func (a *Client) GetDeploy(params *GetDeployParams, authInfo runtime.ClientAuthI
 }
 
 /*
+GetDeployFileByPathName gets a deploy file by path
+
+Returns the file's details. With `raw` set to `true`, returns the file's contents instead, with the file's MIME type.
+*/
+func (a *Client) GetDeployFileByPathName(params *GetDeployFileByPathNameParams, authInfo runtime.ClientAuthInfoWriter) (*GetDeployFileByPathNameOK, error) {
+	// TODO: Validate the params before sending
+	if params == nil {
+		params = NewGetDeployFileByPathNameParams()
+	}
+
+	result, err := a.transport.Submit(&runtime.ClientOperation{
+		ID:                 "getDeployFileByPathName",
+		Method:             "GET",
+		PathPattern:        "/deploys/{deploy_id}/files/{path}",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &GetDeployFileByPathNameReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	})
+	if err != nil {
+		return nil, err
+	}
+	success, ok := result.(*GetDeployFileByPathNameOK)
+	if ok {
+		return success, nil
+	}
+	// unexpected success response
+	unexpectedSuccess := result.(*GetDeployFileByPathNameDefault)
+	return nil, runtime.NewAPIError("unexpected success response: content available as default response in error", unexpectedSuccess, unexpectedSuccess.Code())
+}
+
+/*
 GetDeployKey gets a deploy key
 */
 func (a *Client) GetDeployKey(params *GetDeployKeyParams, authInfo runtime.ClientAuthInfoWriter) (*GetDeployKeyOK, error) {
@@ -4020,6 +4060,8 @@ func (a *Client) GetSiteEnvVars(params *GetSiteEnvVarsParams, authInfo runtime.C
 
 /*
 GetSiteFileByPathName gets a site file by path
+
+Returns the details of a file in the published deploy. With `raw` set to `true`, returns the file's contents instead, with the file's MIME type.
 */
 func (a *Client) GetSiteFileByPathName(params *GetSiteFileByPathNameParams, authInfo runtime.ClientAuthInfoWriter) (*GetSiteFileByPathNameOK, error) {
 	// TODO: Validate the params before sending
@@ -4357,6 +4399,40 @@ func (a *Client) ListAgentRunners(params *ListAgentRunnersParams, authInfo runti
 	}
 	// unexpected success response
 	unexpectedSuccess := result.(*ListAgentRunnersDefault)
+	return nil, runtime.NewAPIError("unexpected success response: content available as default response in error", unexpectedSuccess, unexpectedSuccess.Code())
+}
+
+/*
+ListDeployFiles lists a deploy s files
+*/
+func (a *Client) ListDeployFiles(params *ListDeployFilesParams, authInfo runtime.ClientAuthInfoWriter) (*ListDeployFilesOK, error) {
+	// TODO: Validate the params before sending
+	if params == nil {
+		params = NewListDeployFilesParams()
+	}
+
+	result, err := a.transport.Submit(&runtime.ClientOperation{
+		ID:                 "listDeployFiles",
+		Method:             "GET",
+		PathPattern:        "/deploys/{deploy_id}/files",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &ListDeployFilesReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	})
+	if err != nil {
+		return nil, err
+	}
+	success, ok := result.(*ListDeployFilesOK)
+	if ok {
+		return success, nil
+	}
+	// unexpected success response
+	unexpectedSuccess := result.(*ListDeployFilesDefault)
 	return nil, runtime.NewAPIError("unexpected success response: content available as default response in error", unexpectedSuccess, unexpectedSuccess.Code())
 }
 

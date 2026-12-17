@@ -846,6 +846,9 @@ paths:
     get:
       operationId: getSiteFileByPathName
       summary: Get a site file by path
+      description: >-
+        Returns the details of a file in the published deploy. With `raw` set to `true`, returns the file's contents
+        instead, with the file's MIME type.
       tags: [file]
       parameters:
         - name: site_id
@@ -856,6 +859,9 @@ paths:
           type: string
           in: path
           required: true
+        - name: raw
+          type: boolean
+          in: query
       responses:
         '200':
           description: OK
@@ -1704,7 +1710,52 @@ paths:
             $ref: '#/definitions/deploy'
         default:
           $ref: '#/responses/error'
+  /deploys/{deploy_id}/files:
+    get:
+      operationId: listDeployFiles
+      summary: List a deploy's files
+      tags: [file]
+      parameters:
+        - name: deploy_id
+          type: string
+          in: path
+          required: true
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/file'
+        default:
+          $ref: '#/responses/error'
   /deploys/{deploy_id}/files/{path}:
+    get:
+      operationId: getDeployFileByPathName
+      summary: Get a deploy file by path
+      description: >-
+        Returns the file's details. With `raw` set to `true`, returns the file's contents instead, with the file's MIME
+        type.
+      tags: [file]
+      parameters:
+        - name: deploy_id
+          type: string
+          in: path
+          required: true
+        - name: path
+          type: string
+          in: path
+          required: true
+        - name: raw
+          type: boolean
+          in: query
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/file'
+        default:
+          $ref: '#/responses/error'
     put:
       operationId: uploadDeployFile
       summary: Upload a deploy file
