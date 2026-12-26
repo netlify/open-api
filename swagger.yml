@@ -363,7 +363,7 @@ paths:
               $ref: '#/definitions/envVar'
         default:
           $ref: '#/responses/error'
-  /api/v1/sites/{site_id}/env:
+  /sites/{site_id}/env:
     get:
       tags:
         - environmentVariables

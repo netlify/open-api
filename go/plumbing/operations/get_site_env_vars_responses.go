@@ -56,7 +56,7 @@ type GetSiteEnvVarsOK struct {
 }
 
 func (o *GetSiteEnvVarsOK) Error() string {
-	return fmt.Sprintf("[GET /api/v1/sites/{site_id}/env][%d] getSiteEnvVarsOK  %+v", 200, o.Payload)
+	return fmt.Sprintf("[GET /sites/{site_id}/env][%d] getSiteEnvVarsOK  %+v", 200, o.Payload)
 }
 
 func (o *GetSiteEnvVarsOK) GetPayload() []*models.EnvVar {
@@ -97,7 +97,7 @@ func (o *GetSiteEnvVarsDefault) Code() int {
 }
 
 func (o *GetSiteEnvVarsDefault) Error() string {
-	return fmt.Sprintf("[GET /api/v1/sites/{site_id}/env][%d] getSiteEnvVars default  %+v", o._statusCode, o.Payload)
+	return fmt.Sprintf("[GET /sites/{site_id}/env][%d] getSiteEnvVars default  %+v", o._statusCode, o.Payload)
 }
 
 func (o *GetSiteEnvVarsDefault) GetPayload() *models.Error {
