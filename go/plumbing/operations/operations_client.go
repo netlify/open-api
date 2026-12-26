@@ -4036,7 +4036,7 @@ func (a *Client) GetSiteEnvVars(params *GetSiteEnvVarsParams, authInfo runtime.C
 	result, err := a.transport.Submit(&runtime.ClientOperation{
 		ID:                 "getSiteEnvVars",
 		Method:             "GET",
-		PathPattern:        "/api/v1/sites/{site_id}/env",
+		PathPattern:        "/sites/{site_id}/env",
 		ProducesMediaTypes: []string{"application/json"},
 		ConsumesMediaTypes: []string{"application/json"},
 		Schemes:            []string{"https"},
